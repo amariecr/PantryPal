@@ -1,0 +1,236 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    Dashboard - PantryPal
+{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-heading">
+
+    <h1>
+        Welcome, {{ current_user.username }}! 👋
+    </h1>
+
+    <p>
+        Here's what's happening in your kitchen.
+    </p>
+
+</section>
+
+<section class="stats-grid">
+
+    <div class="stat-card">
+
+        <span class="stat-icon">📦</span>
+
+        <p>Total Inventory Items</p>
+
+        <h2>{{ total_items }}</h2>
+
+    </div>
+
+    <div class="stat-card warning-card">
+
+        <span class="stat-icon">⏳</span>
+
+        <p>Expiring Soon</p>
+
+        <h2>{{ expiring_soon_count }}</h2>
+
+    </div>
+
+    <div class="stat-card danger-card">
+
+        <span class="stat-icon">⚠️</span>
+
+        <p>Expired Items</p>
+
+        <h2>{{ expired_count }}</h2>
+
+    </div>
+
+    <div class="stat-card warning-card">
+
+        <span class="stat-icon">📉</span>
+
+        <p>Low Stock</p>
+
+        <h2>{{ low_stock_count }}</h2>
+
+    </div>
+
+    <div class="stat-card">
+
+        <span class="stat-icon">🛒</span>
+
+        <p>Shopping List</p>
+
+        <h2>{{ shopping_count }}</h2>
+
+    </div>
+
+</section>
+
+<section class="dashboard-grid">
+
+    <div class="dashboard-panel">
+
+        <h2>⏳ Expiring Soon</h2>
+
+        {% if expiring_soon %}
+
+            {% for item in expiring_soon %}
+
+                <div class="dashboard-item">
+
+                    <div>
+
+                        <strong>{{ item.name }}</strong>
+
+                        <p>
+                            {{ item.quantity }}
+                            {{ item.unit }}
+                        </p>
+
+                    </div>
+
+                    <span class="status-warning">
+
+                        {{ item.expiration_date.strftime(
+                            '%b %d, %Y'
+                        ) }}
+
+                    </span>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-state">
+
+                <span>🌿</span>
+
+                <p>No items expiring soon.</p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <div class="dashboard-panel">
+
+        <h2>📉 Low Stock Items</h2>
+
+        {% if low_stock_items %}
+
+            {% for item in low_stock_items %}
+
+                <div class="dashboard-item">
+
+                    <div>
+
+                        <strong>{{ item.name }}</strong>
+
+                        <p>
+                            Minimum:
+                            {{ item.minimum_quantity }}
+                            {{ item.unit }}
+                        </p>
+
+                    </div>
+
+                    <span class="status-warning">
+
+                        {{ item.quantity }} remaining
+
+                    </span>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-state">
+
+                <span>✅</span>
+
+                <p>No low-stock items.</p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <div class="dashboard-panel">
+
+        <h2>⚠️ Expired Items</h2>
+
+        {% if expired_items %}
+
+            {% for item in expired_items %}
+
+                <div class="dashboard-item">
+
+                    <div>
+
+                        <strong>{{ item.name }}</strong>
+
+                        <p>
+                            {{ item.quantity }}
+                            {{ item.unit }}
+                        </p>
+
+                    </div>
+
+                    <span class="status-danger">
+
+                        {{ item.expiration_date.strftime(
+                            '%b %d, %Y'
+                        ) }}
+
+                    </span>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-state">
+
+                <span>🥬</span>
+
+                <p>No expired items recorded.</p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <div class="dashboard-panel">
+
+        <h2>💡 Getting Started</h2>
+
+        <p>
+            PantryPal helps you manage your groceries,
+            reduce waste, and stay organized.
+        </p>
+
+        <p>
+            Inventory management and grocery planning
+            features will be added next.
+        </p>
+
+    </div>
+
+</section>
+
+{% endblock %}
