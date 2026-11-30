@@ -10,6 +10,7 @@ from models import db, User
 from routes.auth import auth_bp
 from routes.dashboard import dashboard_bp
 from routes.inventory import inventory_bp
+from routes.shopping import shopping_bp
 
 
 login_manager = LoginManager()
@@ -61,6 +62,8 @@ def create_app(test_config=None):
     app.register_blueprint(dashboard_bp)
 
     app.register_blueprint(inventory_bp)
+
+    app.register_blueprint(shopping_bp)
 
     @app.route("/")
     def home():

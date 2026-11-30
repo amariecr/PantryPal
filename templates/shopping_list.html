@@ -1,0 +1,418 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    Shopping List - PantryPal
+{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+
+    <div>
+
+        <h1>My Grocery Shopping List</h1>
+
+        <p>
+            Plan your grocery trips and keep
+            track of what you need.
+        </p>
+
+    </div>
+
+    <a href="{{ url_for('inventory.inventory') }}"
+       class="button button-secondary">
+
+        View Inventory
+
+    </a>
+
+</section>
+
+
+<!-- SHOPPING LIST STATISTICS -->
+
+<section class="stats-grid">
+
+    <div class="stat-card">
+
+        <span class="stat-icon">🛒</span>
+
+        <p>Total Items</p>
+
+        <h2>{{ total_count }}</h2>
+
+    </div>
+
+    <div class="stat-card warning-card">
+
+        <span class="stat-icon">📝</span>
+
+        <p>Still Needed</p>
+
+        <h2>{{ pending_count }}</h2>
+
+    </div>
+
+    <div class="stat-card">
+
+        <span class="stat-icon">✅</span>
+
+        <p>Purchased</p>
+
+        <h2>{{ completed_count }}</h2>
+
+    </div>
+
+</section>
+
+
+<!-- ADD GROCERY ITEM -->
+
+<section class="shopping-controls">
+
+    <div class="shopping-panel">
+
+        <h2>Add a Grocery Item</h2>
+
+        <p>
+            Manually add something you need
+            to purchase.
+        </p>
+
+        <form method="POST"
+              action="{{ url_for('shopping.add_item') }}">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <div class="shopping-form-grid">
+
+                <div class="form-group">
+
+                    <label for="name">
+                        Food Name
+                    </label>
+
+                    <input type="text"
+                           id="name"
+                           name="name"
+                           placeholder="Example: Apples"
+                           maxlength="100"
+                           required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="quantity">
+                        Quantity
+                    </label>
+
+                    <input type="number"
+                           id="quantity"
+                           name="quantity"
+                           value="1"
+                           min="0.01"
+                           max="99999999.99"
+                           step="0.01"
+                           required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="unit">
+                        Unit
+                    </label>
+
+                    <select id="unit"
+                            name="unit"
+                            required>
+
+                        {% for unit in units %}
+
+                            <option value="{{ unit }}">
+                                {{ unit }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <button type="submit"
+                    class="button">
+
+                + Add to List
+
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- AUTOMATIC LIST GENERATION -->
+
+    <div class="shopping-panel smart-panel">
+
+        <h2>🌿 Smart Grocery Planning</h2>
+
+        <p>
+            Automatically generate grocery entries
+            based on food items that are below
+            their minimum stock quantities.
+        </p>
+
+        <form method="POST"
+              action="{{ url_for(
+                  'shopping.generate_list'
+              ) }}">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <button type="submit"
+                    class="button">
+
+                Generate from Low Stock
+
+            </button>
+
+        </form>
+
+        <small class="form-help">
+            Update your inventory after shopping
+            before generating your next list.
+        </small>
+
+    </div>
+
+</section>
+
+
+<!-- SHOPPING PROGRESS -->
+
+{% if total_count > 0 %}
+
+    <section class="shopping-progress">
+
+        <div class="progress-heading">
+
+            <strong>Shopping Progress</strong>
+
+            <span>
+
+                {{ completed_count }}
+                of {{ total_count }} purchased
+
+            </span>
+
+        </div>
+
+        <progress
+            value="{{ completed_count }}"
+            max="{{ total_count }}"
+            aria-label="Shopping progress">
+
+        </progress>
+
+    </section>
+
+{% endif %}
+
+
+<!-- SHOPPING LIST -->
+
+<section class="table-card">
+
+    <div class="page-heading shopping-list-heading">
+
+        <h2>Your Shopping List</h2>
+
+        {% if completed_count > 0 %}
+
+            <form method="POST"
+                  action="{{ url_for(
+                      'shopping.clear_completed'
+                  ) }}"
+                  class="delete-form"
+                  data-item="all purchased items">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit"
+                        class="delete-button">
+
+                    Clear Purchased Items
+
+                </button>
+
+            </form>
+
+        {% endif %}
+
+    </div>
+
+
+    {% if items %}
+
+        <div class="shopping-items">
+
+            {% for item in items %}
+
+                <div class="shopping-row
+                    {% if item.completed %}
+                        purchased-row
+                    {% endif %}">
+
+                    <form method="POST"
+                          action="{{ url_for(
+                              'shopping.complete_item',
+                              item_id=item.id
+                          ) }}">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <button type="submit"
+                                class="check-button
+                                {% if item.completed %}
+                                    checked
+                                {% endif %}"
+                                aria-label="{{
+                                    'Mark as pending'
+                                    if item.completed
+                                    else 'Mark as purchased'
+                                }}">
+
+                            {% if item.completed %}
+                                ✓
+                            {% else %}
+                                ○
+                            {% endif %}
+
+                        </button>
+
+                    </form>
+
+
+                    <div class="shopping-item-info">
+
+                        <strong class="shopping-name">
+                            {{ item.name }}
+                        </strong>
+
+                        <p>
+
+                            {{ item.quantity }}
+                            {{ item.unit }}
+
+                        </p>
+
+                        {% if item.food_item_id %}
+
+                            <span class="status-success">
+
+                                From Inventory
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="status-neutral">
+
+                                Standalone Item
+
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <div class="shopping-item-status">
+
+                        {% if item.completed %}
+
+                            <span class="status-success">
+
+                                Purchased
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="status-warning">
+
+                                Pending
+
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <form method="POST"
+                          class="delete-form"
+                          data-item="{{ item.name }}"
+                          action="{{ url_for(
+                              'shopping.delete_item',
+                              item_id=item.id
+                          ) }}">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <button type="submit"
+                                class="delete-button">
+
+                            Delete
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-state inventory-empty">
+
+            <span>🛒</span>
+
+            <h2>Your shopping list is empty.</h2>
+
+            <p>
+                Add grocery items manually or generate
+                a list from your low-stock inventory.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+<p class="form-help">
+    Marking items as purchased does not change your
+    inventory quantities. Update your inventory
+    after returning from the grocery store.
+</p>
+
+{% endblock %}

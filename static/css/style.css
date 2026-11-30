@@ -868,3 +868,241 @@ input {
     }
 
 }
+
+
+/* ========================================
+   SHOPPING LIST CONTROLS
+======================================== */
+
+.shopping-controls {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 24px;
+    margin-bottom: 25px;
+}
+
+.shopping-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+}
+
+.shopping-panel h2 {
+    margin-top: 0;
+    color: var(--primary-dark);
+    font-size: 21px;
+}
+
+.shopping-panel p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.shopping-form-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 12px;
+}
+
+.smart-panel {
+    background: #e8f1e5;
+}
+
+.smart-panel .form-help {
+    margin-top: 12px;
+}
+
+
+/* ========================================
+   SHOPPING PROGRESS
+======================================== */
+
+.shopping-progress {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 25px;
+}
+
+.progress-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.progress-heading strong {
+    color: var(--primary-dark);
+}
+
+.progress-heading span {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.shopping-progress progress {
+    display: block;
+    width: 100%;
+    height: 14px;
+    appearance: none;
+    border: none;
+    border-radius: 20px;
+    background: #e3ebe0;
+    overflow: hidden;
+}
+
+.shopping-progress progress::-webkit-progress-bar {
+    background: #e3ebe0;
+    border-radius: 20px;
+}
+
+.shopping-progress progress::-webkit-progress-value {
+    background: var(--primary);
+    border-radius: 20px;
+}
+
+.shopping-progress progress::-moz-progress-bar {
+    background: var(--primary);
+    border-radius: 20px;
+}
+
+
+/* ========================================
+   SHOPPING LIST ITEMS
+======================================== */
+
+.shopping-list-heading {
+    margin-bottom: 15px;
+}
+
+.shopping-list-heading h2 {
+    color: var(--primary-dark);
+    font-size: 22px;
+    margin: 0;
+}
+
+.shopping-row {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: 18px;
+    padding: 18px 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.shopping-row:last-child {
+    border-bottom: none;
+}
+
+.shopping-row:hover {
+    background: #f7faf5;
+}
+
+.shopping-item-info {
+    min-width: 0;
+}
+
+.shopping-name {
+    font-size: 17px;
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
+.shopping-item-info p {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 3px 0 6px;
+}
+
+.shopping-item-info .status-success,
+.shopping-item-info .status-neutral {
+    font-size: 11px;
+    padding: 3px 8px;
+}
+
+
+/* ========================================
+   SHOPPING CHECK BUTTON
+======================================== */
+
+.check-button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 35px;
+    height: 35px;
+    border: 2px solid var(--primary);
+    border-radius: 8px;
+    background: white;
+    color: var(--primary);
+    font-size: 22px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.check-button:hover {
+    background: #e4efe3;
+}
+
+.check-button.checked {
+    background: var(--primary);
+    color: white;
+}
+
+.purchased-row {
+    background: #f4f7f2;
+}
+
+.purchased-row .shopping-name {
+    text-decoration: line-through;
+    color: var(--muted);
+}
+
+
+/* ========================================
+   RESPONSIVE SHOPPING LIST
+======================================== */
+
+@media (max-width: 900px) {
+
+    .shopping-controls {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .shopping-form-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .shopping-panel {
+        padding: 18px;
+    }
+
+    .shopping-row {
+        grid-template-columns: auto 1fr auto;
+        gap: 10px;
+        padding: 15px 4px;
+    }
+
+    .shopping-item-status {
+        grid-column: 2;
+    }
+
+    .shopping-row .delete-form {
+        grid-column: 3;
+        grid-row: 1;
+    }
+
+    .shopping-name {
+        font-size: 15px;
+    }
+
+}
