@@ -1,0 +1,393 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    Inventory - PantryPal
+{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+
+    <div>
+
+        <h1>My Food Inventory</h1>
+
+        <p>
+            Manage the food stored in your kitchen.
+        </p>
+
+    </div>
+
+    <a href="{{ url_for('inventory.add_food') }}"
+       class="button">
+
+        + Add Food
+
+    </a>
+
+</section>
+
+
+<!-- SEARCH AND FILTERS -->
+
+<section class="filter-panel">
+
+    <form method="GET"
+          action="{{ url_for('inventory.inventory') }}">
+
+        <div class="filter-grid">
+
+            <div class="form-group">
+
+                <label for="search">Search</label>
+
+                <input type="search"
+                       id="search"
+                       name="search"
+                       placeholder="Search food..."
+                       value="{{ search }}">
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="category">Category</label>
+
+                <select id="category" name="category">
+
+                    <option value="">
+                        All Categories
+                    </option>
+
+                    {% for category in categories %}
+
+                        <option value="{{ category }}"
+                            {% if selected_category == category %}
+                                selected
+                            {% endif %}>
+
+                            {{ category }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="location">
+                    Storage Location
+                </label>
+
+                <select id="location" name="location">
+
+                    <option value="">
+                        All Locations
+                    </option>
+
+                    {% for location in locations %}
+
+                        <option value="{{ location }}"
+                            {% if selected_location == location %}
+                                selected
+                            {% endif %}>
+
+                            {{ location }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="status">Status</label>
+
+                <select id="status" name="status">
+
+                    <option value="">All Statuses</option>
+
+                    <option value="low_stock"
+                        {% if selected_status == 'low_stock' %}
+                            selected
+                        {% endif %}>
+                        Low Stock
+                    </option>
+
+                    <option value="expiring_soon"
+                        {% if selected_status == 'expiring_soon' %}
+                            selected
+                        {% endif %}>
+                        Expiring Soon
+                    </option>
+
+                    <option value="expired"
+                        {% if selected_status == 'expired' %}
+                            selected
+                        {% endif %}>
+                        Expired
+                    </option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+        <div class="form-actions">
+
+            <button type="submit"
+                    class="button">
+
+                Apply Filters
+
+            </button>
+
+            <a href="{{ url_for('inventory.inventory') }}"
+               class="button button-secondary">
+
+                Clear Filters
+
+            </a>
+
+        </div>
+
+    </form>
+
+</section>
+
+
+<!-- INVENTORY TABLE -->
+
+<section class="table-card">
+
+    {% if food_items %}
+
+        <div class="table-responsive">
+
+            <table class="inventory-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Food Name</th>
+                        <th>Category</th>
+                        <th>Quantity</th>
+                        <th>Location</th>
+                        <th>Expiration</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for item in food_items %}
+
+                        {% set expiration_status =
+                            get_expiration_status(
+                                item.expiration_date
+                            )
+                        %}
+
+                        <tr>
+
+                            <td>
+
+                                <strong>{{ item.name }}</strong>
+
+                            </td>
+
+                            <td>{{ item.category }}</td>
+
+                            <td>
+
+                                {{ item.quantity }}
+                                {{ item.unit }}
+
+                                <small class="table-note">
+
+                                    Min:
+                                    {{ item.minimum_quantity }}
+
+                                </small>
+
+                            </td>
+
+                            <td>
+                                {{ item.storage_location }}
+                            </td>
+
+                            <td>
+
+                                {% if item.expiration_date %}
+
+                                    {{ item.expiration_date.strftime(
+                                        '%b %d, %Y'
+                                    ) }}
+
+                                {% else %}
+
+                                    Not specified
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                <div class="status-group">
+
+                                    {% if item.quantity == 0 %}
+
+                                        <span class="status-danger">
+                                            Out of Stock
+                                        </span>
+
+                                    {% elif is_low_stock(
+                                        item.quantity,
+                                        item.minimum_quantity
+                                    ) %}
+
+                                        <span class="status-warning">
+                                            Low Stock
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="status-success">
+                                            In Stock
+                                        </span>
+
+                                    {% endif %}
+
+
+                                    {% if item.quantity > 0 %}
+
+                                        {% if expiration_status
+                                            == 'Expired' %}
+
+                                            <span class="status-danger">
+                                                Expired
+                                            </span>
+
+                                        {% elif expiration_status
+                                            == 'Expiring Soon' %}
+
+                                            <span class="status-warning">
+                                                Expiring Soon
+                                            </span>
+
+                                        {% elif expiration_status
+                                            == 'Unknown' %}
+
+                                            <span class="status-neutral">
+                                                No Expiration Date
+                                            </span>
+
+                                        {% endif %}
+
+                                    {% endif %}
+
+                                </div>
+
+                            </td>
+
+                            <td>
+
+                                <div class="table-actions">
+
+                                    <a href="{{ url_for(
+                                        'inventory.edit_food',
+                                        food_id=item.id
+                                    ) }}"
+                                       class="edit-button">
+
+                                        Edit
+
+                                    </a>
+
+                                    <form method="POST"
+                                          class="delete-form"
+                                          data-item="{{ item.name }}"
+                                          action="{{ url_for(
+                                              'inventory.delete_food',
+                                              food_id=item.id
+                                          ) }}">
+
+                                        <input type="hidden"
+                                               name="csrf_token"
+                                               value="{{ csrf_token() }}">
+
+                                        <button type="submit"
+                                                class="delete-button">
+
+                                            Delete
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="table-summary">
+
+            Showing {{ food_items|length }}
+            inventory item(s).
+
+        </p>
+
+    {% else %}
+
+        <div class="empty-state inventory-empty">
+
+            <span>🧺</span>
+
+            <h2>No food items found.</h2>
+
+            <p>
+                Add food to your inventory or adjust
+                your search filters.
+            </p>
+
+            <a href="{{ url_for('inventory.add_food') }}"
+               class="button">
+
+                + Add Food
+
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+<p class="form-help">
+    Expiration statuses are reminders based on
+    entered dates, not food safety determinations.
+</p>
+
+{% endblock %}

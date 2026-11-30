@@ -7,15 +7,37 @@
 
 {% block content %}
 
-<section class="dashboard-heading">
+<section class="page-heading">
 
-    <h1>
-        Welcome, {{ current_user.username }}! 👋
-    </h1>
+    <div>
 
-    <p>
-        Here's what's happening in your kitchen.
-    </p>
+        <h1>
+            Welcome, {{ current_user.username }}! 👋
+        </h1>
+
+        <p>
+            Here's what's happening in your kitchen.
+        </p>
+
+    </div>
+
+    <div class="form-actions">
+
+        <a href="{{ url_for('inventory.add_food') }}"
+           class="button">
+
+            + Add Food
+
+        </a>
+
+        <a href="{{ url_for('inventory.inventory') }}"
+           class="button button-secondary">
+
+            View Inventory
+
+        </a>
+
+    </div>
 
 </section>
 
@@ -217,17 +239,53 @@
 
     <div class="dashboard-panel">
 
-        <h2>💡 Getting Started</h2>
+        <h2>💡 Quick Actions</h2>
 
         <p>
-            PantryPal helps you manage your groceries,
-            reduce waste, and stay organized.
+            Keep your inventory updated to make
+            grocery shopping easier.
         </p>
 
-        <p>
-            Inventory management and grocery planning
-            features will be added next.
-        </p>
+        <div class="quick-actions">
+
+            <a href="{{ url_for('inventory.add_food') }}"
+            class="button">
+
+                Add Food
+
+            </a>
+
+            <a href="{{ url_for(
+                'inventory.inventory',
+                status='low_stock'
+            ) }}"
+            class="button button-secondary">
+
+                View Low Stock
+
+            </a>
+
+            <a href="{{ url_for(
+                'inventory.inventory',
+                status='expiring_soon'
+            ) }}"
+            class="button button-secondary">
+
+                View Expiring Food
+
+            </a>
+
+            <a href="{{ url_for(
+                'inventory.inventory',
+                status='expired'
+            ) }}"
+            class="button button-secondary">
+
+                View Expired Food
+
+            </a>
+
+        </div>
 
     </div>
 

@@ -1,0 +1,243 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    Edit Food - PantryPal
+{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+
+    <div>
+
+        <h1>Edit Food Item</h1>
+
+        <p>
+            Update information for {{ food.name }}.
+        </p>
+
+    </div>
+
+    <a href="{{ url_for('inventory.inventory') }}"
+       class="button button-secondary">
+
+        Back to Inventory
+
+    </a>
+
+</section>
+
+<div class="food-form-card">
+
+    <form method="POST"
+          action="{{ url_for(
+              'inventory.edit_food',
+              food_id=food.id
+          ) }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <div class="form-grid">
+
+            <div class="form-group">
+
+                <label for="name">Food Name</label>
+
+                <input type="text"
+                       id="name"
+                       name="name"
+                       value="{{ form_data.get(
+                           'name', food.name
+                       ) }}"
+                       maxlength="100"
+                       required>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="category">Category</label>
+
+                <select id="category"
+                        name="category"
+                        required>
+
+                    {% for category in categories %}
+
+                        <option value="{{ category }}"
+                            {% if category == form_data.get(
+                                'category', food.category
+                            ) %}
+                                selected
+                            {% endif %}>
+
+                            {{ category }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="quantity">
+                    Current Quantity
+                </label>
+
+                <input type="number"
+                       id="quantity"
+                       name="quantity"
+                       value="{{ form_data.get(
+                           'quantity', food.quantity
+                       ) }}"
+                       min="0"
+                       step="0.01"
+                       max="99999999.99"
+                       required>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="unit">
+                    Unit of Measurement
+                </label>
+
+                <select id="unit"
+                        name="unit"
+                        required>
+
+                    {% for unit in units %}
+
+                        <option value="{{ unit }}"
+                            {% if unit == form_data.get(
+                                'unit', food.unit
+                            ) %}
+                                selected
+                            {% endif %}>
+
+                            {{ unit }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="minimum_quantity">
+                    Minimum Quantity
+                </label>
+
+                <input type="number"
+                       id="minimum_quantity"
+                       name="minimum_quantity"
+                       value="{{ form_data.get(
+                           'minimum_quantity',
+                           food.minimum_quantity
+                       ) }}"
+                       min="0"
+                       step="0.01"
+                       max="99999999.99"
+                       required>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="storage_location">
+                    Storage Location
+                </label>
+
+                <select id="storage_location"
+                        name="storage_location"
+                        required>
+
+                    {% for location in locations %}
+
+                        <option value="{{ location }}"
+                            {% if location == form_data.get(
+                                'storage_location',
+                                food.storage_location
+                            ) %}
+                                selected
+                            {% endif %}>
+
+                            {{ location }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="purchase_date">
+                    Purchase Date (Optional)
+                </label>
+
+                <input type="date"
+                       id="purchase_date"
+                       name="purchase_date"
+                       value="{{ form_data.get(
+                           'purchase_date',
+                           food.purchase_date.isoformat()
+                           if food.purchase_date else ''
+                       ) }}">
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="expiration_date">
+                    Expiration Date (Optional)
+                </label>
+
+                <input type="date"
+                       id="expiration_date"
+                       name="expiration_date"
+                       value="{{ form_data.get(
+                           'expiration_date',
+                           food.expiration_date.isoformat()
+                           if food.expiration_date else ''
+                       ) }}">
+
+            </div>
+
+        </div>
+
+        <div class="form-actions">
+
+            <button type="submit"
+                    class="button">
+
+                Save Changes
+
+            </button>
+
+            <a href="{{ url_for('inventory.inventory') }}"
+               class="button button-secondary">
+
+                Cancel
+
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}
